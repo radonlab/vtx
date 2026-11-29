@@ -4,6 +4,8 @@
 //! The only crate that depends on `alacritty_terminal`. No egui here.
 
 mod color;
+mod grid;
+mod session;
 mod settings;
 mod theme_loader;
 
