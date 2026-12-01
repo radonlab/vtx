@@ -11,5 +11,6 @@ mod settings;
 mod theme_loader;
 
 pub use color::{DEFAULT_THEME, Palette, PaletteOverrides, ThemeColors};
+pub use session::{SessionConfig, TerminalSession};
 pub use settings::AppSettings;
 pub use theme_loader::ThemeError;

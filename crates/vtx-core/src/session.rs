@@ -11,10 +11,12 @@ use crate::event::TerminalEventProxy;
 use crate::grid::TerminalSize;
 use crate::settings::AppSettings;
 
+#[derive(Default)]
 pub struct SessionConfig {
     pub app_settings: AppSettings,
     pub tty_options: Options,
     pub terminal_size: TerminalSize,
+    pub window_id: u64,
 }
 
 /// A running terminal session.
@@ -32,7 +34,11 @@ pub struct TerminalSession {
 
 impl TerminalSession {
     pub fn spawn(config: SessionConfig) -> Result<Self> {
-        let pty = tty::new(&config.tty_options, config.terminal_size.into(), 0)?;
+        let pty = tty::new(
+            &config.tty_options,
+            config.terminal_size.into(),
+            config.window_id,
+        )?;
 
         let (event_tx, event_rx) = mpsc::channel();
         let event_proxy = TerminalEventProxy::new(event_tx);
@@ -46,8 +52,8 @@ impl TerminalSession {
             term.clone(),
             event_proxy,
             pty,
-            false, // don't drain output after exit
-            false, // don't record PTY for ref tests
+            false, // skip the final PTY read after the child exits
+            false, // disable reference-test recording to alacritty.recording
         )?;
         let sender = event_loop.channel();
         let notifier = Notifier(sender);
@@ -79,13 +85,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_echo_output() {
+    fn shell_output_to_terminal_grid() {
         use std::time::{Duration, Instant};
 
         use alacritty_terminal::event::Notify;
 
         let session = TerminalSession::spawn(SessionConfig {
-            app_settings: AppSettings::default(),
             tty_options: Options {
                 shell: Some(tty::Shell::new(
                     "bash".into(),
@@ -93,10 +98,7 @@ mod tests {
                 )),
                 ..Options::default()
             },
-            terminal_size: TerminalSize {
-                lines: 24,
-                cols: 80,
-            },
+            ..Default::default()
         })
         .expect("failed to spawn bash");
 
@@ -130,5 +132,25 @@ mod tests {
         }
 
         assert!(output.contains(expected), "output not correct: {}", output);
+    }
+
+    #[test]
+    fn resize_updates_grid() {
+        use alacritty_terminal::grid::Dimensions;
+
+        let mut session =
+            TerminalSession::spawn(SessionConfig::default()).expect("failed to spawn terminal");
+
+        session
+            .resize(TerminalSize {
+                lines: 30,
+                cols: 100,
+                ..Default::default()
+            })
+            .expect("resize failed");
+
+        let term = session.term.lock();
+        assert_eq!(term.screen_lines(), 30);
+        assert_eq!(term.columns(), 100);
     }
 }
