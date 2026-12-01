@@ -1,47 +1,31 @@
 //! Terminal color theme loader.
 
 use std::fs::File;
+use std::io;
 use std::path::Path;
 
 use alacritty_terminal::vte::ansi::Rgb;
+use thiserror::Error;
 
 use crate::color::ThemeColors;
 
 /// Errors that can occur while loading a theme file.
-#[derive(Debug)]
+#[derive(Debug, Error)]
 pub enum ThemeError {
-    Io(std::io::Error),
-    /// The file is not a valid XML plist with the expected dict structure.
+    #[error("io error: {0}")]
+    Io(#[from] io::Error),
+    /// The file is not a valid plist document.
+    #[error("invalid plist: {0}")]
+    Plist(#[from] plist::Error),
+    /// The plist is valid but does not have the expected structure.
+    #[error("malformed theme file: {0}")]
     Malformed(String),
     /// A required key is missing from the top-level dict.
+    #[error("missing key: {0}")]
     MissingKey(String),
     /// A color component was present but not a valid number.
+    #[error("invalid value: {0}")]
     InvalidValue(String),
-}
-
-impl std::fmt::Display for ThemeError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Io(e) => write!(f, "io error: {e}"),
-            Self::Malformed(msg) => write!(f, "malformed theme file: {msg}"),
-            Self::MissingKey(key) => write!(f, "missing key: {key}"),
-            Self::InvalidValue(msg) => write!(f, "invalid value: {msg}"),
-        }
-    }
-}
-
-impl std::error::Error for ThemeError {}
-
-impl From<std::io::Error> for ThemeError {
-    fn from(e: std::io::Error) -> Self {
-        Self::Io(e)
-    }
-}
-
-impl From<plist::Error> for ThemeError {
-    fn from(e: plist::Error) -> Self {
-        Self::Malformed(e.to_string())
-    }
 }
 
 impl ThemeColors {
@@ -133,11 +117,13 @@ fn color_from_dict(value: &plist::Value, key: &str) -> Result<Rgb, ThemeError> {
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use super::*;
 
     /// Path to a fixture in `tests/fixtures/`, resolved from the crate root.
-    fn fixture(name: &str) -> std::path::PathBuf {
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+    fn fixture(name: &str) -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("tests/fixtures")
             .join(name)
     }
@@ -176,7 +162,14 @@ mod tests {
     }
 
     #[test]
+    fn invalid_plist_is_rejected() {
+        let err = ThemeColors::load_itermcolors(fixture("invalid_plist.itermcolors")).unwrap_err();
+        assert!(matches!(err, ThemeError::Plist(_)), "{err}");
+    }
+
+    #[test]
     fn malformed_file_is_rejected() {
+        // A valid plist whose top-level value is not a dictionary.
         let err = ThemeColors::load_itermcolors(fixture("malformed.itermcolors")).unwrap_err();
         assert!(matches!(err, ThemeError::Malformed(_)), "{err}");
     }

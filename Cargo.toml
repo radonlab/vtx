@@ -9,10 +9,12 @@ license = "Apache-2.0"
 
 [workspace.dependencies]
 alacritty_terminal = "0.26.0"
+anyhow = "1"
 eframe = "0.37.0"
 egui = "0.37.0"
 egui_stack = "0.31.1"
 plist = "1"
+thiserror = "2"
 
 [profile.release]
 lto = true
