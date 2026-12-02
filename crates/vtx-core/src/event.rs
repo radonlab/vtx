@@ -1,3 +1,8 @@
+//! Terminal event handling.
+//!
+//! Bridges events emitted by `alacritty_terminal` (new output, title changes,
+//! exit, …) into an `mpsc` channel that the UI can consume.
+
 use std::sync::mpsc::Sender;
 
 use alacritty_terminal::event::{Event, EventListener};

@@ -1,30 +1,25 @@
 //! Terminal color theme palette.
-//!
-//! `alacritty_terminal` stores only semantic color references (`vte::ansi::Color`)
-//! in cells plus a runtime override table filled by OSC sequences. The static
-//! theme palette and the final RGB resolution are the renderer's job — this
-//! module provides them, UI-independent.
-//!
-//! Slot layout matches `alacritty_terminal::term::color::COUNT` (269):
-//!
-//! | Indices    | Description       |
-//! | ---------- | ----------------- |
-//! | 0..=15     | Named ANSI colors |
-//! | 16..=231   | Color cube        |
-//! | 232..=255  | Grayscale ramp    |
-//! | 256        | Foreground        |
-//! | 257        | Background        |
-//! | 258        | Cursor            |
-//! | 259..=266  | Dim colors        |
-//! | 267        | Bright foreground |
-//! | 268        | Dim foreground    |
 
 use alacritty_terminal::term::color::COUNT;
 use alacritty_terminal::vte::ansi::{Color, NamedColor, Rgb};
 
 /// A complete theme: every slot filled, no `Option`s.
 ///
-/// Build one from named colors via [`Palette::build``]; the color cube and
+/// Slot layout matches `alacritty_terminal::term::color::COUNT` (269):
+///
+/// | Indices    | Description       |
+/// | ---------- | ----------------- |
+/// | 0..=15     | Named ANSI colors |
+/// | 16..=231   | Color cube        |
+/// | 232..=255  | Grayscale ramp    |
+/// | 256        | Foreground        |
+/// | 257        | Background        |
+/// | 258        | Cursor            |
+/// | 259..=266  | Dim colors        |
+/// | 267        | Bright foreground |
+/// | 268        | Dim foreground    |
+///
+/// Build one from named colors via [`Palette::build`]; the color cube and
 /// grayscale ramp are generated mathematically, so themes only specify the
 /// ~30 interesting slots.
 #[derive(Clone, Debug, PartialEq, Eq)]

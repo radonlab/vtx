@@ -1,4 +1,4 @@
-//! Application-wide configuration, edited in the Settings tab.
+//! Application-wide configuration.
 
 use alacritty_terminal::term::Config;
 use alacritty_terminal::vte::ansi::CursorStyle;

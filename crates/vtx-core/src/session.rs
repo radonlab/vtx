@@ -1,3 +1,8 @@
+//! Terminal sessions.
+//!
+//! A session couples a PTY-backed shell with the shared terminal state its
+//! output is parsed into, and exposes the handles needed to drive it.
+
 use std::io::Result;
 use std::sync::{Arc, mpsc};
 
