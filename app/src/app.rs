@@ -4,6 +4,8 @@ use eframe::egui;
 use egui_stack::{DockArea, DockState, OverlayType, Style, TabViewer};
 use vtx_core::AppSettings;
 
+use crate::window::x11_window_id;
+
 /// One dockable panel: a terminal session or the settings page.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 enum Tab {
@@ -70,7 +72,10 @@ pub struct VtxApp {
 }
 
 impl VtxApp {
-    pub fn new(_ctx: egui::Context) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        let window_id = x11_window_id(cc);
+        println!("x11 window_id: {window_id}");
+
         let tabs = vec![
             Tab::Terminal("term 1".into()),
             Tab::Terminal("term 2".into()),

@@ -1,4 +1,5 @@
 mod app;
+mod window;
 
 use eframe::egui;
 
@@ -12,9 +13,5 @@ fn main() -> eframe::Result<()> {
         ..Default::default()
     };
 
-    eframe::run_native(
-        "vtx",
-        options,
-        Box::new(|cc| Ok(Box::new(VtxApp::new(cc.egui_ctx.clone())))),
-    )
+    eframe::run_native("vtx", options, Box::new(|cc| Ok(Box::new(VtxApp::new(cc)))))
 }
