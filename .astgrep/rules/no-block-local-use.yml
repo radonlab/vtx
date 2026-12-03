@@ -1,0 +1,9 @@
+id: no-block-local-use
+language: Rust
+severity: error
+message: Move this `use` declaration to module scope
+rule:
+  kind: use_declaration
+  inside:
+    kind: block
+    stopBy: end

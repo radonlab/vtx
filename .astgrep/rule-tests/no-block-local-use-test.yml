@@ -1,0 +1,21 @@
+id: no-block-local-use
+valid:
+  - |
+    use std::fmt;
+
+    fn render() {}
+  - |
+    mod nested {
+        use std::fmt;
+    }
+invalid:
+  - |
+    fn render() {
+        use std::fmt;
+    }
+  - |
+    fn main() {
+        let callback = || {
+            use std::fmt;
+        };
+    }

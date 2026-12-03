@@ -1,0 +1,28 @@
+id: no-block-local-use
+snapshots:
+  "fn main() {\n    let callback = || {\n        use std::fmt;\n    };\n}\n":
+    labels:
+    - source: use std::fmt;
+      style: primary
+      start: 44
+      end: 57
+    - source: |-
+        {
+                use std::fmt;
+            }
+      style: secondary
+      start: 34
+      end: 63
+  "fn render() {\n    use std::fmt;\n}\n":
+    labels:
+    - source: use std::fmt;
+      style: primary
+      start: 18
+      end: 31
+    - source: |-
+        {
+            use std::fmt;
+        }
+      style: secondary
+      start: 12
+      end: 33
