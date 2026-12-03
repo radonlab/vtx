@@ -87,14 +87,15 @@ impl Drop for TerminalSession {
 
 #[cfg(test)]
 mod tests {
+    use std::time::{Duration, Instant};
+
+    use alacritty_terminal::event::Notify;
+    use alacritty_terminal::grid::Dimensions;
+
     use super::*;
 
     #[test]
     fn shell_output_to_terminal_grid() {
-        use std::time::{Duration, Instant};
-
-        use alacritty_terminal::event::Notify;
-
         let session = TerminalSession::spawn(SessionConfig {
             tty_options: Options {
                 shell: Some(tty::Shell::new(
@@ -141,8 +142,6 @@ mod tests {
 
     #[test]
     fn resize_updates_grid() {
-        use alacritty_terminal::grid::Dimensions;
-
         let mut session =
             TerminalSession::spawn(SessionConfig::default()).expect("failed to spawn terminal");
 
