@@ -1,0 +1,4 @@
+ruleDirs:
+  - .astgrep/rules
+testConfigs:
+  - testDir: .astgrep/tests
