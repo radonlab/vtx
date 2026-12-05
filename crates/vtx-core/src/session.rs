@@ -3,11 +3,13 @@
 //! A session couples a PTY-backed shell with the shared terminal state its
 //! output is parsed into, and exposes the handles needed to drive it.
 
+use std::borrow::Cow;
 use std::io::Result;
 use std::sync::{Arc, mpsc};
 
-use alacritty_terminal::event::{Event, OnResize};
+use alacritty_terminal::event::{Event, Notify, OnResize};
 use alacritty_terminal::event_loop::{EventLoop, Msg, Notifier};
+use alacritty_terminal::grid::Scroll;
 use alacritty_terminal::sync::FairMutex;
 use alacritty_terminal::term::Term;
 use alacritty_terminal::tty::{self, Options};
@@ -71,10 +73,21 @@ impl TerminalSession {
         })
     }
 
-    pub fn resize(&mut self, size: TerminalSize) -> Result<()> {
+    pub fn write(&self, bytes: impl Into<Cow<'static, [u8]>>) {
+        self.notifier.notify(bytes);
+    }
+
+    pub fn resize(&mut self, size: TerminalSize) {
         self.notifier.on_resize(size.into());
         self.term.lock().resize(size);
-        Ok(())
+    }
+
+    pub fn scroll(&self, scroll: Scroll) {
+        self.term.lock().scroll_display(scroll);
+    }
+
+    pub fn scroll_to_bottom(&self) {
+        self.scroll(Scroll::Bottom);
     }
 }
 
@@ -145,13 +158,11 @@ mod tests {
         let mut session =
             TerminalSession::spawn(SessionConfig::default()).expect("failed to spawn terminal");
 
-        session
-            .resize(TerminalSize {
-                lines: 30,
-                cols: 100,
-                ..Default::default()
-            })
-            .expect("resize failed");
+        session.resize(TerminalSize {
+            lines: 30,
+            cols: 100,
+            ..Default::default()
+        });
 
         let term = session.term.lock();
         assert_eq!(term.screen_lines(), 30);
